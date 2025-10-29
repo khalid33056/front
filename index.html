@@ -1,0 +1,2351 @@
+ <!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saga Mining WebApp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --primary-dark: #0066a0;
+            --secondary-color: #2ecc71;
+            --secondary-dark: #27ae60;
+            --accent-color: #e74c3c;
+            --accent-dark: #c0392b;
+            --dark-color: #0a1a2a;
+            --dark-light: #0f2438;
+            --light-color: #eef2f7;
+            --text-color: #ffffff;
+            --text-light: #b0c4d4;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.4);
+            --gradient-primary: linear-gradient(135deg, #0088cc, #2ecc71);
+            --gradient-secondary: linear-gradient(135deg, #2ecc71, #0088cc);
+            --gradient-accent: linear-gradient(135deg, #e74c3c, #f39c12);
+            --gradient-dark: linear-gradient(135deg, #0a1a2a, #0f2438);
+            --gradient-blue: linear-gradient(135deg, #1e3c72, #2a5298);
+            --border-radius: 16px;
+            --border-radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--gradient-blue);
+            color: var(--text-color);
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 0;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        .container {
+            padding: 15px;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--gradient-dark);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background-color: rgba(0, 136, 204, 0.1);
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Page Styles */
+        .prize-pool {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prize-pool::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+
+        .prize-pool h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .prize-pool-image {
+            width: 100%;
+            border-radius: var(--border-radius-sm);
+            margin: 15px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 15px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .stat-card p {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .leaderboard-btn, .faq-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 10px 0;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-btn:hover, .faq-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .your-spot {
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .your-spot h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-tickets {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        /* Leaderboard Page */
+        .leaderboard-list {
+            margin-top: 20px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--dark-light);
+            margin-bottom: 10px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(5px);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .rank {
+            font-weight: bold;
+            color: var(--primary-color);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 136, 204, 0.1);
+            border-radius: 50%;
+        }
+
+        .user-details {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .user-details .username {
+            font-weight: bold;
+        }
+
+        .user-details .tickets {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .profit {
+            font-weight: bold;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Task Page */
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--dark-light);
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .task-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .task-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-sm);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-btn:hover {
+            background-color: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .task-btn.completed {
+            background-color: var(--secondary-color);
+        }
+
+        .promo-section {
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .promo-section h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .promo-input {
+            display: flex;
+            margin-top: 10px;
+        }
+
+        .promo-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--border-radius-sm) 0 0 var(--border-radius-sm);
+            font-size: 1rem;
+            background: rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        .promo-input button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .promo-input button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .invite-section {
+            text-align: center;
+            margin-top: 20px;
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .invite-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+        }
+
+        .invite-btn:hover {
+            background-color: var(--secondary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .invite-tasks {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .invite-task {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(0, 136, 204, 0.1);
+            border-radius: var(--border-radius-sm);
+        }
+
+        /* Giveaway Page */
+        .giveaway-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .giveaway-image-container {
+            position: relative;
+            margin-bottom: 20px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .giveaway-image {
+            width: 100%;
+            display: block;
+        }
+
+        .giveaway-title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+            width: 100%;
+            padding: 0 15px;
+        }
+
+        .giveaway-title h2 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            font-weight: bold;
+            background: linear-gradient(to right, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .giveaway-title p {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+        }
+
+        .teams {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .team {
+            flex: 1;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            color: white;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .team-bullish {
+            background: var(--gradient-secondary);
+        }
+
+        .team-bearish {
+            background: var(--gradient-accent);
+        }
+
+        .team h3 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .team-tickets {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .join-section {
+            text-align: center;
+            margin: 20px 0;
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .join-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+        }
+
+        .join-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .join-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: var(--shadow);
+        }
+
+        .faq-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .faq-btn:hover {
+            background-color: rgba(0, 136, 204, 0.1);
+        }
+
+        /* Shop Page */
+        .packages {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .package {
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .package:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .package h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        .price {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .ton-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .tickets-count {
+            color: var(--secondary-color);
+            font-weight: bold;
+            margin: 15px 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .buy-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: var(--border-radius-sm);
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .buy-btn:hover {
+            background-color: var(--primary-dark);
+            transform: scale(1.03);
+        }
+
+        .buy-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Daily Check Page */
+        .checkin-info {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--dark-light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .day {
+            background: var(--dark-light);
+            padding: 15px 5px;
+            border-radius: var(--border-radius-sm);
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day.claimed {
+            background: var(--gradient-secondary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .day.current {
+            border: 2px solid var(--primary-color);
+            background: rgba(0, 136, 204, 0.2);
+            cursor: pointer;
+        }
+
+        .day.current:hover {
+            transform: scale(1.08);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .day.reward-high {
+            position: relative;
+        }
+
+        .day.reward-high::after {
+            content: '★';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            color: gold;
+            font-size: 0.8rem;
+        }
+
+        .verify-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .verify-btn:hover {
+            background-color: var(--secondary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Profile Page */
+        .profile-card {
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            align-items: center;
+        }
+
+        .profile-item:last-child {
+            border-bottom: none;
+        }
+
+        .profile-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-light);
+        }
+
+        .profile-value {
+            font-weight: bold;
+        }
+
+        .language-selector {
+            margin-top: 20px;
+            background: var(--dark-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .language-selector select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--border-radius-sm);
+            margin-top: 10px;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        /* Wallet Page */
+        .wallet-card {
+            background: var(--dark-light);
+            padding: 30px 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .connect-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px auto 0;
+        }
+
+        .connect-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--dark-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+            max-width: 480px;
+            margin: 0 auto;
+            z-index: 100;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: var(--border-radius-sm);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: rgba(0, 136, 204, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--dark-light);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            max-width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            width: 100%;
+            color: var(--text-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /* FAQ Styles */
+        .faq-section {
+            margin-bottom: 25px;
+        }
+
+        .faq-section h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .faq-item {
+            margin-bottom: 15px;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 15px;
+        }
+
+        .faq-question {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .faq-answer {
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+        .mt-20 {
+            margin-top: 20px;
+        }
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+        .flex {
+            display: flex;
+        }
+        .items-center {
+            align-items: center;
+        }
+        .justify-center {
+            justify-content: center;
+        }
+        .gap-10 {
+            gap: 10px;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+    </style>
+
+<script>
+// --- Reward Saga: In-memory state (replaces localStorage) ---
+window.__RS_INMEM = (function(){
+  const raw = {};
+  return {
+    raw,
+    get: (k) => { try { return raw[k] ?? null; } catch(e){return null;} },
+    set: (k,v) => { try { raw[k]=v; } catch(e){} },
+    remove: (k) => { try { delete raw[k]; } catch(e){} }
+  };
+})();
+
+function safeTelegram() {
+  try {
+    if (window.Telegram && Telegram.WebApp) return Telegram.WebApp;
+  } catch(e){}
+  return null;
+}
+
+// Enable mock Telegram WebApp in local testing or when ?test=1
+(function enableLocalMock(){
+  const params = new URLSearchParams(location.search);
+  if (params.get('test') === '1' || !safeTelegram()) {
+    if (!window.Telegram) window.Telegram = {};
+    if (!window.Telegram.WebApp) {
+      window.Telegram.WebApp = {
+        initDataUnsafe: { user: { id: 12345, username: 'localUser' } },
+        expand: ()=>{},
+        setBackgroundColor: ()=>{},
+        openInvoice: function(id, cb) {
+          console.info('mock openInvoice called', id);
+          setTimeout(()=>{ cb && cb('paid'); }, 900);
+        }
+      };
+      console.info('Telegram mock enabled for testing (use ?test=1 to force).');
+    }
+  }
+})();
+</script>
+
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-gem"></i>
+            <span>Saga Mining</span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="profile-btn" title="Profile">
+                <i class="fas fa-user"></i>
+            </button>
+            <button class="icon-btn" id="wallet-btn" title="Wallet">
+                <i class="fas fa-wallet"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Home Page -->
+        <div class="page active" id="home-page">
+            <div class="prize-pool">
+                <h1><i class="fas fa-trophy"></i> Prize Pool 152,000 TON</h1>
+                <img src="https://iili.io/Kk38lHB.png" alt="Prize Pool" class="prize-pool-image">
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <h3><i class="fas fa-ticket-alt"></i> Total Tickets</h3>
+                    <p id="total-tickets">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-chart-line"></i> Profit</h3>
+                    <p id="profit">0 TON</p>
+                </div>
+            </div>
+            
+            <button class="leaderboard-btn" id="leaderboard-btn">
+                <i class="fas fa-ranking-star"></i> Leaderboard
+            </button>
+            
+            <button class="faq-btn" id="home-faq-btn">
+                <i class="fas fa-question-circle"></i> FAQ
+            </button>
+            
+            <div class="your-spot" id="your-spot">
+                <h2><i class="fas fa-user"></i> Your Spot</h2>
+                <div class="user-info">
+                    <div>
+                        <div class="username">@username</div>
+                        <div class="user-tickets" id="user-tickets">0 Tickets</div>
+                    </div>
+                    <div class="profit">
+                        <i class="fas fa-coins"></i> <span id="user-profit">0 TON</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Page -->
+        <div class="page" id="leaderboard-page">
+            <h2><i class="fas fa-ranking-star"></i> Leaderboard</h2>
+            <div class="leaderboard-list" id="leaderboard-list">
+                <!-- Leaderboard items will be populated by JS -->
+            </div>
+            
+            <div class="your-spot" id="leaderboard-your-spot">
+                <h2><i class="fas fa-user"></i> Your Spot</h2>
+                <div class="user-info">
+                    <div>
+                        <div class="username">@username</div>
+                        <div class="user-tickets" id="leaderboard-user-tickets">0 Tickets</div>
+                    </div>
+                    <div class="profit">
+                        <i class="fas fa-coins"></i> <span id="leaderboard-user-profit">0 TON</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Page -->
+        <div class="page" id="task-page">
+            <h2><i class="fas fa-tasks"></i> Task Section</h2>
+            
+            <div class="task-item">
+                <div class="task-info">
+                    <div class="task-icon">
+                        <i class="fab fa-telegram"></i>
+                    </div>
+                    <div>
+                        <div class="task-name">Join Telegram Channel</div>
+                        <div class="task-reward">Reward: 5 tickets</div>
+                    </div>
+                </div>
+                <button class="task-btn" data-task="telegram-channel">
+                    <i class="fas fa-external-link-alt"></i> Join
+                </button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-info">
+                    <div class="task-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <div class="task-name">Join Community</div>
+                        <div class="task-reward">Reward: 5 tickets</div>
+                    </div>
+                </div>
+                <button class="task-btn" data-task="community">
+                    <i class="fas fa-external-link-alt"></i> Join
+                </button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-info">
+                    <div class="task-icon">
+                        <i class="fab fa-twitter"></i>
+                    </div>
+                    <div>
+                        <div class="task-name">Join Twitter</div>
+                        <div class="task-reward">Reward: 5 tickets</div>
+                    </div>
+                </div>
+                <button class="task-btn" data-task="twitter">
+                    <i class="fas fa-external-link-alt"></i> Join
+                </button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-info">
+                    <div class="task-icon">
+                        <i class="fas fa-comment-dollar"></i>
+                    </div>
+                    <div>
+                        <div class="task-name">Join Quotex Telegram</div>
+                        <div class="task-reward">Reward: 5 tickets</div>
+                    </div>
+                </div>
+                <button class="task-btn" data-task="quotex">
+                    <i class="fas fa-external-link-alt"></i> Join
+                </button>
+            </div>
+            
+            <div class="promo-section">
+                <h3><i class="fas fa-tag"></i> Enter Promo Code</h3>
+                <div class="promo-input">
+                    <input type="text" placeholder="Enter code" id="promo-code" value="rewardsaga20">
+                    <button id="apply-promo">
+                        <i class="fas fa-check"></i> Apply
+                    </button>
+                </div>
+            </div>
+            
+            <div class="invite-section">
+                <button class="invite-btn" id="invite-btn">
+                    <i class="fas fa-user-plus"></i> Invite Friends
+                </button>
+                <div class="invite-tasks mt-20">
+                    <div class="invite-task">
+                        <span>Invite 3 friends</span>
+                        <span>5 tickets</span>
+                    </div>
+                    <div class="invite-task">
+                        <span>Invite 5 friends</span>
+                        <span>15 tickets</span>
+                    </div>
+                    <div class="invite-task">
+                        <span>Invite 10 friends</span>
+                        <span>25 tickets</span>
+                    </div>
+                    <div class="invite-task">
+                        <span>For every invited friend</span>
+                        <span>1 ticket</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Giveaway Page -->
+        <div class="page" id="giveaway-page">
+            <div class="giveaway-header">
+                <div class="giveaway-image-container">
+                    <img src="https://iili.io/Kk3DZVR.png" alt="Giveaway" class="giveaway-image">
+                    <div class="giveaway-title">
+                        <h2>GIVEAWAY</h2>
+                        <p>Total Prize: 100,000 Tickets</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="teams">
+                <div class="team team-bullish">
+                    <h3><i class="fas fa-arrow-trend-up"></i> Bullish</h3>
+                    <div class="team-tickets">65,000 Tickets</div>
+                </div>
+                <div class="team team-bearish">
+                    <h3><i class="fas fa-arrow-trend-down"></i> Bearish</h3>
+                    <div class="team-tickets">35,000 Tickets</div>
+                </div>
+            </div>
+            
+            <div class="join-section">
+                <p><i class="fas fa-coins"></i> Joining fee: 0.5 TON</p>
+                <p><i class="fas fa-users"></i> Members: <span id="members-count">0</span>/3000</p>
+                <div class="progress-bar">
+                    <div class="progress" style="width: 10%"></div>
+                </div>
+                <button class="join-btn" id="join-giveaway">
+                    <i class="fas fa-ticket-alt"></i> Join Giveaway
+                </button>
+                <button class="faq-btn" id="giveaway-faq">
+                    <i class="fas fa-question-circle"></i> How It Works
+                </button>
+            </div>
+        </div>
+
+        <!-- Shop Page -->
+        <div class="page" id="shop-page">
+            <h2><i class="fas fa-store"></i> Shop</h2>
+            
+            <div class="packages">
+                <div class="package">
+                    <h3><i class="fas fa-pickaxe"></i> Miner</h3>
+                    <div class="price">
+                        <img src="https://iili.io/KkFHbff.png" alt="TON" class="ton-icon">
+                        <span>0.5 TON</span>
+                    </div>
+                    <div class="tickets-count">
+                        <i class="fas fa-ticket-alt"></i> 10 Tickets
+                    </div>
+                    <button class="buy-btn" data-package="miner">
+                        <i class="fas fa-shopping-cart"></i> Buy
+                    </button>
+                </div>
+                
+                <div class="package">
+                    <h3><i class="fas fa-digging"></i> Drill</h3>
+                    <div class="price">
+                        <img src="https://iili.io/KkFHbff.png" alt="TON" class="ton-icon">
+                        <span>1 TON</span>
+                    </div>
+                    <div class="tickets-count">
+                        <i class="fas fa-ticket-alt"></i> 25 Tickets
+                    </div>
+                    <button class="buy-btn" data-package="drill">
+                        <i class="fas fa-shopping-cart"></i> Buy
+                    </button>
+                </div>
+                
+                <div class="package">
+                    <h3><i class="fas fa-server"></i> Rig</h3>
+                    <div class="price">
+                        <img src="https://iili.io/KkFHbff.png" alt="TON" class="ton-icon">
+                        <span>3 TON</span>
+                    </div>
+                    <div class="tickets-count">
+                        <i class="fas fa-ticket-alt"></i> 70 Tickets
+                    </div>
+                    <button class="buy-btn" data-package="rig">
+                        <i class="fas fa-shopping-cart"></i> Buy
+                    </button>
+                </div>
+                
+                <div class="package">
+                    <h3><i class="fas fa-microchip"></i> Core</h3>
+                    <div class="price">
+                        <img src="https://iili.io/KkFHbff.png" alt="TON" class="ton-icon">
+                        <span>5 TON</span>
+                    </div>
+                    <div class="tickets-count">
+                        <i class="fas fa-ticket-alt"></i> 150 Tickets
+                    </div>
+                    <button class="buy-btn" data-package="core">
+                        <i class="fas fa-shopping-cart"></i> Buy
+                    </button>
+                </div>
+            </div>
+            
+            <button class="faq-btn mt-20" id="shop-faq">
+                <i class="fas fa-question-circle"></i> Package FAQ
+            </button>
+        </div>
+
+        <!-- Daily Check Page -->
+        <div class="page" id="daily-check-page">
+            <h2><i class="fas fa-calendar-check"></i> Daily Check</h2>
+            
+            <div class="checkin-info">
+                <p>Login for 10 days and verify yourself</p>
+                <p>Current Streak: <span id="current-streak">0</span> days</p>
+                <div class="progress-bar">
+                    <div class="progress" id="streak-progress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="calendar" id="calendar">
+                <!-- Calendar days will be populated by JS -->
+            </div>
+            
+            <button class="verify-btn" id="verify-btn" style="display: none;">
+                <i class="fas fa-check-circle"></i> Verify Account
+            </button>
+        </div>
+
+        <!-- Profile Page -->
+        <div class="page" id="profile-page">
+            <h2><i class="fas fa-user"></i> Profile</h2>
+            
+            <div class="profile-card">
+                <div class="profile-item">
+                    <div class="profile-label">
+                        <i class="fas fa-user-tag"></i> Username
+                    </div>
+                    <div class="profile-value" id="profile-username">@username</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label">
+                        <i class="fas fa-id-card"></i> User ID
+                    </div>
+                    <div class="profile-value" id="profile-userid">123456</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label">
+                        <i class="fas fa-shield-alt"></i> Verification Status
+                    </div>
+                    <div class="profile-value" id="profile-verification">Not Verified</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label">
+                        <i class="fas fa-ticket-alt"></i> Total Tickets
+                    </div>
+                    <div class="profile-value" id="profile-tickets">0</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label">
+                        <i class="fas fa-chart-line"></i> Expected Profit
+                    </div>
+                    <div class="profile-value" id="profile-profit">0 TON</div>
+                </div>
+            </div>
+            
+            <div class="language-selector">
+                <h3><i class="fas fa-globe"></i> Language</h3>
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="ru">Russian</option>
+                    <option value="br">Brazilian Portuguese</option>
+                    <option value="id">Indonesian</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Wallet Page -->
+        <div class="page" id="wallet-page">
+            <h2><i class="fas fa-wallet"></i> Wallet</h2>
+            
+            <div class="wallet-card">
+                <h3>Connect TON Wallet</h3>
+                <p>Connect your TON wallet to manage your funds and transactions</p>
+                <button class="connect-btn" id="connect-wallet">
+                    <i class="fas fa-plug"></i> Connect Wallet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="home-page">
+            <div class="nav-icon"><i class="fas fa-home"></i></div>
+            <div>Home</div>
+        </div>
+        <div class="nav-item" data-page="task-page">
+            <div class="nav-icon"><i class="fas fa-tasks"></i></div>
+            <div>Tasks</div>
+        </div>
+        <div class="nav-item" data-page="giveaway-page">
+            <div class="nav-icon"><i class="fas fa-gift"></i></div>
+            <div>Giveaway</div>
+        </div>
+        <div class="nav-item" data-page="shop-page">
+            <div class="nav-icon"><i class="fas fa-store"></i></div>
+            <div>Shop</div>
+        </div>
+        <div class="nav-item" data-page="daily-check-page">
+            <div class="nav-icon"><i class="fas fa-calendar-check"></i></div>
+            <div>Daily</div>
+        </div>
+    </div>
+
+    <!-- FAQ Modal -->
+    <div class="modal" id="faq-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> Frequently Asked Questions</h3>
+                <button class="close-btn" id="close-faq">&times;</button>
+            </div>
+            <div id="faq-content">
+                <!-- FAQ content will be populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User data initialization
+        let userData = {
+            balance: 0.2, // Starting balance in TON
+            tickets: 0,
+            profit: 0,
+            tasksCompleted: {
+                'telegram-channel': false,
+                'community': false,
+                'twitter': false,
+                'quotex': false
+            },
+            promoUsed: false,
+            inviteCount: 0,
+            packagesBought: 0,
+            giveawayJoined: false,
+            giveawayTeam: null,
+            dailyCheckins: [],
+            currentStreak: 0,
+            verified: false,
+            language: 'en'
+        };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user data from localStorage if available
+            const savedData = window.__RS_INMEM && window.__RS_INMEM.get('sagaMiningUserData');
+            if (savedData) {
+                userData = JSON.parse(savedData);
+            }
+            
+            // Update UI with user data
+            updateUI();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Generate leaderboard
+            generateLeaderboard();
+            
+            // Generate calendar
+            generateCalendar();
+        });
+
+        // Update UI with current user data
+        function updateUI() {
+            // Calculate profit based on tickets (0.2 TON per ticket)
+            userData.profit = userData.tickets * 0.2;
+            
+            // Update home page
+            document.getElementById('total-tickets').textContent = userData.tickets;
+            document.getElementById('profit').textContent = userData.profit.toFixed(1) + ' TON';
+            document.getElementById('user-tickets').textContent = userData.tickets + ' Tickets';
+            document.getElementById('user-profit').textContent = userData.profit.toFixed(1) + ' TON';
+            
+            // Update leaderboard page
+            document.getElementById('leaderboard-user-tickets').textContent = userData.tickets + ' Tickets';
+            document.getElementById('leaderboard-user-profit').textContent = userData.profit.toFixed(1) + ' TON';
+            
+            // Update profile page
+            document.getElementById('profile-tickets').textContent = userData.tickets;
+            document.getElementById('profile-profit').textContent = userData.profit.toFixed(1) + ' TON';
+            document.getElementById('profile-verification').textContent = userData.verified ? 'Verified' : 'Not Verified';
+            document.getElementById('profile-verification').style.color = userData.verified ? 'var(--secondary-color)' : 'var(--accent-color)';
+            
+            // Update task buttons
+            updateTaskButtons();
+            
+            // Update shop buttons
+            updateShopButtons();
+            
+            // Update giveaway button
+            updateGiveawayButton();
+            
+            // Update daily check page
+            document.getElementById('current-streak').textContent = userData.currentStreak;
+            document.getElementById('streak-progress').style.width = `${(userData.currentStreak / 30) * 100}%`;
+            
+            // Show/hide verify button
+            document.getElementById('verify-btn').style.display = 
+                (userData.currentStreak >= 10 && !userData.verified) ? 'flex' : 'none';
+            
+            // Save user data to localStorage
+            window.__RS_INMEM && window.__RS_INMEM.set('sagaMiningUserData', JSON.stringify(userData));
+        }
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const pageId = this.getAttribute('data-page');
+                    showPage(pageId);
+                    
+                    // Update active nav item
+                    document.querySelectorAll('.nav-item').forEach(nav => {
+                        nav.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+            
+            // Header buttons
+            document.getElementById('profile-btn').addEventListener('click', function() {
+                showPage('profile-page');
+                updateNavActiveState('profile-page');
+            });
+            
+            document.getElementById('wallet-btn').addEventListener('click', function() {
+                showPage('wallet-page');
+                updateNavActiveState('wallet-page');
+            });
+            
+            // Home page buttons
+            document.getElementById('leaderboard-btn').addEventListener('click', function() {
+                showPage('leaderboard-page');
+                updateNavActiveState('leaderboard-page');
+            });
+            
+            // Home page FAQ button
+            document.getElementById('home-faq-btn').addEventListener('click', function() {
+                showFAQ('home');
+            });
+            
+            // Task page buttons
+            document.querySelectorAll('.task-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const task = this.getAttribute('data-task');
+                    completeTask(task);
+                });
+            });
+            
+            document.getElementById('apply-promo').addEventListener('click', function() {
+                applyPromoCode();
+            });
+            
+            document.getElementById('invite-btn').addEventListener('click', function() {
+                copyInviteLink();
+            });
+            
+            // Giveaway page buttons
+            document.getElementById('join-giveaway').addEventListener('click', function() {
+                joinGiveaway();
+            });
+            
+            document.getElementById('giveaway-faq').addEventListener('click', function() {
+                showFAQ('giveaway');
+            });
+            
+            // Shop page buttons
+            document.querySelectorAll('.buy-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const package = this.getAttribute('data-package');
+                    buyPackage(package);
+                });
+            });
+            
+            document.getElementById('shop-faq').addEventListener('click', function() {
+                showFAQ('shop');
+            });
+            
+            // Daily check page buttons
+            document.getElementById('verify-btn').addEventListener('click', function() {
+                verifyUser();
+            });
+            
+            // Profile page
+            document.getElementById('language-select').addEventListener('change', function() {
+                userData.language = this.value;
+                updateUI();
+                alert(`Language changed to ${this.options[this.selectedIndex].text}`);
+            });
+            
+            // Wallet page
+            document.getElementById('connect-wallet').addEventListener('click', function() {
+                connectWallet();
+            });
+            
+            // FAQ modal
+            document.getElementById('close-faq').addEventListener('click', function() {
+                document.getElementById('faq-modal').classList.remove('active');
+            });
+        }
+
+        // Show a specific page
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Update nav active state
+        function updateNavActiveState(pageId) {
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            
+            // Find the nav item that corresponds to the page
+            const navItem = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+        }
+
+        // Update task buttons based on completion status
+        function updateTaskButtons() {
+            document.querySelectorAll('.task-btn').forEach(btn => {
+                const task = btn.getAttribute('data-task');
+                if (userData.tasksCompleted[task]) {
+                    btn.innerHTML = '<i class="fas fa-check"></i> Completed';
+                    btn.disabled = true;
+                    btn.classList.add('completed');
+                } else {
+                    btn.innerHTML = '<i class="fas fa-external-link-alt"></i> Join';
+                    btn.disabled = false;
+                    btn.classList.remove('completed');
+                }
+            });
+        }
+
+        // Complete a task
+        function completeTask(task) {
+            if (!userData.tasksCompleted[task]) {
+                userData.tasksCompleted[task] = true;
+                userData.tickets += 5;
+                updateUI();
+                showNotification('Task completed! You received 5 tickets.', 'success');
+            }
+        }
+
+        // Apply promo code
+        function applyPromoCode() {
+            const promoCode = document.getElementById('promo-code').value;
+            if (promoCode.toLowerCase() === 'rewardsaga20' && !userData.promoUsed) {
+                userData.promoUsed = true;
+                userData.tickets += 20;
+                updateUI();
+                showNotification('Promo code applied! You received 20 tickets.', 'success');
+            } else if (userData.promoUsed) {
+                showNotification('You have already used a promo code.', 'error');
+            } else {
+                showNotification('Invalid promo code.', 'error');
+            }
+        }
+
+        // Copy invite link
+        function copyInviteLink() {
+            const inviteLink = 'https://t.me/your_bot?start=ref_' + Math.random().toString(36).substring(2, 8);
+            navigator.clipboard.writeText(inviteLink).then(() => {
+                showNotification('Invite link copied to clipboard!', 'success');
+            });
+        }
+
+        // Update shop buttons based on purchase limit
+        function updateShopButtons() {
+            const buyButtons = document.querySelectorAll('.buy-btn');
+            if (userData.packagesBought >= 2) {
+                buyButtons.forEach(btn => {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-ban"></i> Limit Reached';
+                });
+            } else {
+                buyButtons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-shopping-cart"></i> Buy';
+                });
+            }
+        }
+
+        // Buy a package
+        function buyPackage(package) {
+            if (userData.packagesBought >= 2) {
+                showNotification('You have reached the purchase limit of 2 packages.', 'error');
+                return;
+            }
+            
+            let cost, tickets;
+            switch(package) {
+                case 'miner':
+                    cost = 0.5;
+                    tickets = 10;
+                    break;
+                case 'drill':
+                    cost = 1;
+                    tickets = 25;
+                    break;
+                case 'rig':
+                    cost = 3;
+                    tickets = 70;
+                    break;
+                case 'core':
+                    cost = 5;
+                    tickets = 150;
+                    break;
+            }
+            
+            if (userData.balance >= cost) {
+                userData.balance -= cost;
+                userData.tickets += tickets;
+                userData.packagesBought++;
+                updateUI();
+                showNotification(`Package purchased! You received ${tickets} tickets.`, 'success');
+            } else {
+                showNotification('Insufficient balance.', 'error');
+            }
+        }
+
+        // Update giveaway button
+        function updateGiveawayButton() {
+            const joinBtn = document.getElementById('join-giveaway');
+            if (userData.giveawayJoined) {
+                joinBtn.disabled = true;
+                joinBtn.innerHTML = '<i class="fas fa-check"></i> Already Joined';
+            } else {
+                joinBtn.disabled = false;
+                joinBtn.innerHTML = '<i class="fas fa-ticket-alt"></i> Join Giveaway';
+            }
+        }
+
+        // Join giveaway
+        function joinGiveaway() {
+            if (userData.giveawayJoined) {
+                showNotification('You have already joined the giveaway.', 'error');
+                return;
+            }
+            
+            const cost = 0.5;
+            if (userData.balance >= cost) {
+                userData.balance -= cost;
+                userData.giveawayJoined = true;
+                
+                // Randomly assign to a team
+                userData.giveawayTeam = Math.random() > 0.5 ? 'bullish' : 'bearish';
+                
+                updateUI();
+                showNotification(`You joined the giveaway! You are on the ${userData.giveawayTeam} team.`, 'success');
+            } else {
+                showNotification('Insufficient balance. You need 0.5 TON to join.', 'error');
+            }
+        }
+
+        // Generate leaderboard
+        function generateLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            leaderboardList.innerHTML = '';
+            
+            // Generate dummy leaderboard data
+            for (let i = 1; i <= 100; i++) {
+                const tickets = Math.floor(Math.random() * 1000) + 100;
+                const profit = (tickets * 0.2).toFixed(1);
+                
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <div class="rank">${i}</div>
+                    <div class="user-details">
+                        <div class="username">@user${i}</div>
+                        <div class="tickets"><i class="fas fa-ticket-alt"></i> ${tickets} Tickets</div>
+                    </div>
+                    <div class="profit"><i class="fas fa-coins"></i> ${profit} TON</div>
+                `;
+                
+                leaderboardList.appendChild(item);
+            }
+        }
+
+        // Generate calendar for daily check
+        function generateCalendar() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            
+            for (let i = 1; i <= 30; i++) {
+                const day = document.createElement('div');
+                day.className = 'day';
+                
+                // Mark high reward days
+                if (i === 10 || i === 30) {
+                    day.classList.add('reward-high');
+                }
+                
+                // Check if this day has been claimed
+                if (userData.dailyCheckins.includes(i)) {
+                    day.classList.add('claimed');
+                }
+                
+                // Check if this is the current day to claim
+                if (i === userData.currentStreak + 1 && !userData.dailyCheckins.includes(i)) {
+                    day.classList.add('current');
+                    day.addEventListener('click', function() {
+                        claimDailyReward(i);
+                    });
+                }
+                
+                day.textContent = i;
+                calendar.appendChild(day);
+            }
+        }
+
+        // Claim daily reward
+        function claimDailyReward(day) {
+            if (userData.dailyCheckins.includes(day)) {
+                showNotification('You have already claimed this day.', 'error');
+                return;
+            }
+            
+            if (day !== userData.currentStreak + 1) {
+                showNotification('You can only claim the next day in sequence.', 'error');
+                return;
+            }
+            
+            let tickets = 0;
+            if (day <= 5) {
+                tickets = 1;
+            } else if (day <= 9) {
+                tickets = 2;
+            } else if (day === 10) {
+                tickets = 10;
+            } else if (day <= 20) {
+                tickets = 2;
+            } else if (day <= 29) {
+                tickets = 3;
+            } else if (day === 30) {
+                tickets = 15;
+            }
+            
+            userData.dailyCheckins.push(day);
+            userData.currentStreak = day;
+            userData.tickets += tickets;
+            
+            updateUI();
+            generateCalendar();
+            
+            showNotification(`Day ${day} claimed! You received ${tickets} tickets.`, 'success');
+        }
+
+        // Verify user
+        function verifyUser() {
+            if (userData.currentStreak >= 10 && !userData.verified) {
+                userData.verified = true;
+                updateUI();
+                showNotification('Now you are eligible to withdraw your profit at the end of the giveaway.', 'success');
+            }
+        }
+
+        // Connect wallet
+        function connectWallet() {
+            showNotification('Wallet connection functionality would be implemented here.', 'info');
+        }
+
+        // Show FAQ
+        function showFAQ(type) {
+            const faqContent = document.getElementById('faq-content');
+            
+            if (type === 'home') {
+                faqContent.innerHTML = `
+                    <div class="faq-section">
+                        <h3><i class="fas fa-gamepad"></i> General FAQ</h3>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">1. What is this game?</div>
+                            <div class="faq-answer">This is a TON-based giveaway game created to build a strong and active community for future crypto projects.</div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">2. What are the teams?</div>
+                            <div class="faq-answer">Saga Team are made to unite players, grow the community, and prepare for Season 2, where our own token will be launched.</div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">5. What is the goal?</div>
+                            <div class="faq-answer">To build a strong TON-based community, reward active members, and get ready for the token launch in Season 2.</div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">6. Can I withdraw my profit?</div>
+                            <div class="faq-answer">Yes — verified users can withdraw their profit at the end of the giveaway.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-section">
+                        <h3><i class="fas fa-chart-line"></i> Investment FAQ</h3>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">1. Who invested in this project?</div>
+                            <div class="faq-answer">The project is proudly supported by Maxbit LLC and Awesome Ltd, two trusted companies focused on blockchain and community-based projects.</div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">2. Why did they invest?</div>
+                            <div class="faq-answer">Because our game aims to build a strong TON community and launch a future token in Season 2, both companies saw long-term potential and decided to support the vision.</div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">3. How is the investment used?</div>
+                            <div class="faq-answer">Funds are used to maintain giveaways, reward systems, and community growth — ensuring stability and transparency in every season.</div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">4. Will investors be part of Season 2?</div>
+                            <div class="faq-answer">Yes, both Maxbit LLC and Awesome Ltd will continue supporting and expanding the project during Season 2 and future developments.</div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'giveaway') {
+                faqContent.innerHTML = `
+                    <h4><i class="fas fa-gift"></i> How does the giveaway work?</h4>
+                    <p>Users pay 0.5 TON to join and are randomly assigned to either the Bullish or Bearish team.</p>
+                    <p>The winning team shares 65,000 tickets, while the losing team shares 35,000 tickets.</p>
+                    <p>The giveaway is limited to 3000 participants.</p>
+                    <p>Once 3000 members join, the Join button will be disabled.</p>
+                    
+                    <h4 class="mt-20"><i class="fas fa-trophy"></i> How are winners determined?</h4>
+                    <p>The team with the most participants wins the larger prize pool.</p>
+                    <p>If you're on the winning team, you'll receive a share of 65,000 tickets.</p>
+                    <p>If you're on the losing team, you'll receive a share of 35,000 tickets.</p>
+                `;
+            } else if (type === 'shop') {
+                faqContent.innerHTML = `
+                    <h4><i class="fas fa-store"></i> How do the packages work?</h4>
+                    <p>Each package gives you a certain number of tickets for a fixed TON price.</p>
+                    <p>Each user can purchase a maximum of 2 packages.</p>
+                    <p>Tickets increase your expected profit (0.2 TON per ticket).</p>
+                    
+                    <h4 class="mt-20"><i class="fas fa-box-open"></i> Available Packages</h4>
+                    <ul>
+                        <li><strong>Miner:</strong> 10 tickets for 0.5 TON</li>
+                        <li><strong>Drill:</strong> 25 tickets for 1 TON</li>
+                        <li><strong>Rig:</strong> 70 tickets for 3 TON</li>
+                        <li><strong>Core:</strong> 150 tickets for 5 TON</li>
+                    </ul>
+                `;
+            }
+            
+            document.getElementById('faq-modal').classList.add('active');
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${type === 'success' ? 'var(--secondary-color)' : type === 'error' ? 'var(--accent-color)' : 'var(--primary-color)'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: var(--border-radius);
+                box-shadow: var(--shadow-hover);
+                z-index: 1000;
+                max-width: 90%;
+                text-align: center;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS for notification animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { top: 0; opacity: 0; }
+                to { top: 80px; opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { top: 80px; opacity: 1; }
+                to { top: 0; opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+
+<script>
+async function rs_openPayment(payload, amountTON, onSuccess, onFail) {
+  const tg = safeTelegram();
+  if (tg && typeof tg.openInvoice === 'function') {
+    try {
+      tg.openInvoice(payload, function(status){
+        if (status === 'paid' || status === 'success') {
+          onSuccess && onSuccess(status);
+        } else {
+          onFail && onFail(status);
+        }
+      });
+      return;
+    } catch(e){
+      console.warn('tg.openInvoice error', e);
+    }
+  }
+  // Fallback simulation for local testing
+  console.info('No Telegram wallet available — running fallback simulated payment (test mode).');
+  setTimeout(()=>{ onSuccess && onSuccess('paid'); }, 800);
+}
+
+function rs_wirePayments() {
+  const joinBtn = document.getElementById('joinGiveawayBtn');
+  if (joinBtn) {
+    joinBtn.addEventListener('click', function(e){
+      joinBtn.disabled = true;
+      rs_openPayment('giveaway_join_fee', 0.5, function(){
+        alert('Payment confirmed — you joined the giveaway.');
+        joinBtn.textContent = 'Joined';
+        joinBtn.disabled = true;
+      }, function(err){
+        alert('Payment failed or canceled.');
+        joinBtn.disabled = false;
+      });
+    });
+  }
+  document.querySelectorAll('.buy-package').forEach(btn => {
+    btn.addEventListener('click', function(e){
+      const pkg = btn.getAttribute('data-package') || 'package';
+      const prices = { miner:0.5, drill:1, rig:3, core:5 };
+      const price = prices[pkg] || 0.5;
+      btn.disabled = true;
+      rs_openPayment('package_' + pkg, price, function(){
+        alert('Payment received. Package purchased: ' + pkg);
+        btn.textContent = 'Purchased';
+        btn.disabled = true;
+      }, function(){
+        alert('Payment failed or canceled.');
+        btn.disabled = false;
+      });
+    });
+  });
+  const walletBtn = document.getElementById('walletBtn');
+  if (walletBtn) {
+    walletBtn.addEventListener('click', function(){
+      const tg = safeTelegram();
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        alert('Wallet connected (simulated). User: ' + (u.username || u.id));
+      } else {
+        alert('Wallet connection requires Telegram WebApp. For local testing use ?test=1');
+      }
+    });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', rs_wirePayments);
+} else {
+  rs_wirePayments();
+}
+</script>
+
+
+<!-- Reward Saga: Backend + Telegram + TON helpers (injected) -->
+<script>
+(function(){
+  // Configuration - update backend if needed
+  const API_BASE_URL = "https://saga-backend-production.up.railway.app/api";
+  const MERCHANT_WALLET = "UQA9lT420rygRerGwZkUG9t5xx7mUxR3pSor4HEkA5fr5K7w";
+  const PROMO_CODE = "rewardsaga20";
+
+  // Expose for console/debug
+  window.RS_CONFIG = { API_BASE_URL, MERCHANT_WALLET, PROMO_CODE };
+
+  // Basic helpers
+  function apiPost(path, body){
+    return fetch(API_BASE_URL + path, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body||{})
+    }).then(r=>r.json());
+  }
+  function apiGet(path){ return fetch(API_BASE_URL + path).then(r=>r.json()); }
+
+  // Telegram WebApp login (uses initDataUnsafe for quick info)
+  async function initTelegramLogin(){
+    try{
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if(!tg) { console.log('Telegram WebApp not detected (running outside Telegram).'); return; }
+      const user = tg.initDataUnsafe && (tg.initDataUnsafe.user || tg.initDataUnsafe);
+      if(!user) { console.log('Telegram init data not available'); return; }
+      const payload = { telegram_id: String(user.id), username: user.username || (user.first_name||'')+' '+(user.last_name||'') };
+      // call backend login
+      try {
+        const res = await apiPost('/auth/login', payload);
+        if(res && res.success){
+          window.RS_USER = res.user;
+          localStorage.setItem('rs_user', JSON.stringify(res.user));
+          console.log('Reward Saga: logged in', res.user);
+          // if referral present in URL, register
+          const url = new URL(location.href);
+          const ref = url.searchParams.get('ref');
+          if(ref){
+            apiPost('/referrals/register', { new_user_id: res.user.user_id, referrer_id: ref }).catch(()=>{});
+          }
+        } else {
+          console.warn('RS login failed', res);
+        }
+      } catch(err){ console.error('Login error', err); }
+    }catch(e){ console.error(e); }
+  }
+
+  // TON deep-link transfer (works on mobile / Telegram)
+  function tonTransferLink(amountTon, comment){
+    const nano = Math.round(Number(amountTon)*1e9).toString();
+    const text = comment ? encodeURIComponent(comment) : '';
+    return 'ton://transfer/' + MERCHANT_WALLET + '?amount=' + nano + (text? '&text='+text : '');
+  }
+  function openTonWallet(amountTon, comment){
+    const url = tonTransferLink(amountTon, comment);
+    // attempt to open
+    window.open(url, '_blank');
+    return url;
+  }
+
+  // Modal helper: if a modal with id 'modal-back' and input 'modal-tx' exist, use them
+  function openTxModal(title, desc, onConfirm){
+    const back = document.getElementById('modal-back');
+    const modal = document.getElementById('modal');
+    const input = document.getElementById('modal-tx');
+    const mtitle = document.getElementById('modal-title');
+    const mdesc = document.getElementById('modal-desc');
+    const cancel = document.getElementById('modal-cancel');
+    const confirm = document.getElementById('modal-confirm');
+    if(!back || !input || !confirm || !cancel) {
+      // fallback prompt
+      const tx = prompt((title?title+' - ':'') + (desc?desc+' - ':'') + 'Paste tx hash:');
+      if(tx && onConfirm) onConfirm(tx.trim());
+      return;
+    }
+    mtitle && (mtitle.textContent = title||'Enter transaction hash');
+    mdesc && (mdesc.textContent = desc||'Paste tx hash after payment');
+    input.value = '';
+    back.style.display = 'flex';
+    cancel.onclick = ()=> back.style.display='none';
+    confirm.onclick = ()=>{
+      const tx = input.value.trim();
+      back.style.display = 'none';
+      onConfirm && onConfirm(tx);
+    };
+  }
+
+  // Bind wallet connect button(s) - looks for id 'btn-wallet' or class 'btn-wallet'
+  function bindWalletButtons(){
+    const btn = document.getElementById('btn-wallet') || document.querySelector('.btn-wallet');
+    if(!btn) return;
+    btn.addEventListener('click', ()=>{
+      // Show choice: open Ton deep link with 0 TON (wallet selector) or inform user
+      try{
+        // Open simply the transfer link with 0.000000001 to trigger wallet list on mobile Telegram.
+        openTonWallet(0.000000001, 'Connect Wallet');
+        alert('If you are inside Telegram mobile, your wallets should appear. To make payments, use package/giveaway buy buttons.');
+      }catch(e){ console.error(e); alert('Wallet open failed'); }
+    });
+  }
+
+  // Bind invite button (id btn-invite) to copy referral link
+  function bindInvite(){
+    const btn = document.getElementById('btn-invite');
+    if(!btn) return;
+    btn.addEventListener('click', ()=>{
+      try{
+        const u = window.RS_USER || JSON.parse(localStorage.getItem('rs_user')||'null');
+        if(!u) return alert('Login first in Telegram');
+        const link = location.origin + location.pathname + '?ref=' + encodeURIComponent(String(u.user_id));
+        navigator.clipboard.writeText(link).then(()=> alert('Referral link copied'));
+      }catch(e){ alert('Copy failed'); }
+    });
+  }
+
+  // Bind basic UI actions if present (leaderboard, tasks, profile, shop, giveaway) to open pages or call endpoints
+  function bindUiActions(){
+    const lb = document.getElementById('btn-leaderboard');
+    if(lb) lb.addEventListener('click', async ()=> {
+      // try fetch leaderboard endpoint
+      try{
+        const res = await apiGet('/leaderboard');
+        if(res && res.top){ console.log('Leaderboard', res.top); alert('Leaderboard loaded in console'); }
+        else { const users = await apiGet('/users'); console.log('Users fallback', users); alert('Fetched users (check console)'); }
+      }catch(e){ console.error(e); alert('Failed to load leaderboard'); }
+    });
+
+    const tasksBtn = document.getElementById('btn-tasks');
+    if(tasksBtn) tasksBtn.addEventListener('click', async ()=> {
+      try{
+        const res = await apiGet('/tasks');
+        console.log('Tasks', res);
+        alert('Tasks fetched (see console)');
+      }catch(e){ console.error(e); alert('Failed to fetch tasks'); }
+    });
+
+    const profileBtn = document.getElementById('btn-profile');
+    if(profileBtn) profileBtn.addEventListener('click', async ()=> {
+      try{
+        const u = window.RS_USER || JSON.parse(localStorage.getItem('rs_user')||'null');
+        if(!u) return alert('Login first');
+        const res = await apiGet('/users/' + encodeURIComponent(String(u.user_id)));
+        console.log('Profile', res);
+        alert('Profile loaded (see console)');
+      }catch(e){ console.error(e); alert('Failed to load profile'); }
+    });
+
+    // If there are package buy buttons with data-package attribute, bind them
+    document.querySelectorAll('[data-package]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const pkg = btn.getAttribute('data-package');
+        const price = btn.getAttribute('data-price');
+        if(!pkg || !price) { alert('Package info missing'); return; }
+        // open wallet then ask for tx hash to verify
+        openTonWallet(price, `Buy ${pkg}`);
+        openTxModal('Paste package TX hash', `After paying ${price} TON paste tx hash here`, async (txHash)=>{
+          try{
+            const u = window.RS_USER || JSON.parse(localStorage.getItem('rs_user')||'null');
+            if(!u) return alert('Login first');
+            const res = await apiPost('/packages/buy', { user_id: String(u.user_id), packageId: pkg, txHash });
+            alert((res && res.message) || JSON.stringify(res));
+          }catch(e){ alert('Verification error'); console.error(e); }
+        });
+      });
+    });
+
+    // If there are giveaway join buttons with data-team attribute, bind them
+    document.querySelectorAll('[data-giveaway-team]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const team = btn.getAttribute('data-giveaway-team');
+        openTonWallet(0.5, `Giveaway ${team}`);
+        openTxModal('Paste giveaway TX hash', 'After paying 0.5 TON paste tx hash here', async (txHash)=>{
+          try{
+            const u = window.RS_USER || JSON.parse(localStorage.getItem('rs_user')||'null');
+            if(!u) return alert('Login first');
+            const res = await apiPost('/giveaways/join', { user_id: String(u.user_id), team, txHash });
+            alert((res && res.message) || JSON.stringify(res));
+          }catch(e){ alert('Verification error'); console.error(e); }
+        });
+      });
+    });
+  }
+
+  // Initialize on DOM ready
+  document.addEventListener('DOMContentLoaded', ()=>{
+    try{ bindWalletButtons(); bindInvite(); bindUiActions(); initTelegramLogin(); }catch(e){ console.error(e); }
+  });
+
+  // expose some helpers
+  window.RS = { apiPost, apiGet, openTonWallet, tonTransferLink, openTxModal };
+})();
+</script>
+<!-- End injected script -->
+
+</body>
+</html>
